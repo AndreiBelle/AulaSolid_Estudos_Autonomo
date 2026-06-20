@@ -1,26 +1,25 @@
-﻿namespace AulaSolid_Estudos_Autonomo
+﻿using AulaSolid_Estudos_Autonomo.Infraestrutura;
+using AulaSolid_Estudos_Autonomo.Servicos;
+using AulaSolid_Estudos_Autonomo.Interfaces;
+
+namespace AulaSolid_Estudos_Autonomo
 {
-        public class ProcessadorPedido
+    class Program
+    {
+        static void Main(string[] args)
         {
-            public void Processar(string cliente, double valorTotal, string emailCliente)
-            {
-                // 1. Validação do pedido
-                if (valorTotal <= 0)
-                {
-                    throw new ArgumentException("Valor do pedido inválido.");
-                }
+            IPedidoRepository meuBanco = new PedidoRepository();
+            INotificacaoService meuEmail = new EmailService();
+            INotificacaoService meuWhats = new WhatsAppService();
 
-                // 2. Aplicação de desconto (Regra de negócio)
-                if (valorTotal > 1000)
-                {
-                    valorTotal -= 100; // Desconto VIP
-                }
+            ProcessadorPedido processador = new ProcessadorPedido(meuBanco, meuEmail);
+            ProcessadorPedido processadorWhats = new ProcessadorPedido(meuBanco, meuWhats);
 
-                // 3. Simulação de salvar no Banco de Dados
-                Console.WriteLine($"Salvando pedido de {cliente} no valor de R${valorTotal} no Banco de Dados...");
+            processadorWhats.Processar("Andrei", 2000, "(49) 9 9999-8888");
 
-                // 4. Envio de E-mail de confirmação
-                Console.WriteLine($"Enviando e-mail para {emailCliente}: Seu pedido foi processado com sucesso!");
-            }
+
+            processador.Processar("João", 1500, "joao@email.com");
+
         }
+    }   
 }
